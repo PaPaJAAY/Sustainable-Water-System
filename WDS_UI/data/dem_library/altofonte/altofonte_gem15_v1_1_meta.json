@@ -1,0 +1,32 @@
+{
+  "dataset": "GEM-15 v1.1 (15m DTM + DSM)",
+  "dataset_key": "gem15_v1_1",
+  "attribution": "GEM-15 \u00a9 Google, CC-BY 4.0",
+  "project_slug": "altofonte",
+  "bbox_wgs84": [
+    38.03783,
+    13.290147,
+    38.051304,
+    13.307257
+  ],
+  "epsg": "EPSG:32633",
+  "vertical_datum": "EGM2008",
+  "resolution_m": 15.0,
+  "sigma_dem_m": 2.2,
+  "access_mode": "gcs_stac_cog",
+  "files": {
+    "dtm": "altofonte_gem15_v1_1_dtm.tif",
+    "dsm": "altofonte_gem15_v1_1_dsm.tif",
+    "meta": "altofonte_gem15_v1_1_meta.json"
+  },
+  "dtm_geotiff_path": "C:\\Users\\javad\\Desktop\\Messina Materials\\Sustainable_Water_System\\WDS_UI\\data\\dem_library\\altofonte\\altofonte_gem15_v1_1_dtm.tif",
+  "dsm_geotiff_path": "C:\\Users\\javad\\Desktop\\Messina Materials\\Sustainable_Water_System\\WDS_UI\\data\\dem_library\\altofonte\\altofonte_gem15_v1_1_dsm.tif",
+  "max_building_height_m": 34.04,
+  "p95_building_height_m": 22.123,
+  "mean_building_height_m": 5.867,
+  "max_mean_ndsm_m": 24.9,
+  "max_roof_elevation_m": 744.346,
+  "suggested_p_min_m": 39.04,
+  "valid_pixel_count": 11025,
+  "timestamp_utc": "2026-12-16T21:13:37Z"
+}

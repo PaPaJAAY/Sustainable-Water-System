@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: "If you use this software in academic research or engineering design, please cite it using these metadata."
+title: "Sustainable Water System — Dual-Solver Municipal Water Cycle Engine & WDS Studio"
+type: software
+authors:
+  - given-names: "Javad"
+    family-names: "Golestani Nasab"
+    email: "javad.golestani5@gmail.com"
+    affiliation: "Università degli Studi di Messina & Università degli Studi di Napoli Federico II (Erasmus+)"
+# Note: Confirm preferred open-source license (e.g., MIT) and add your ORCID & Zenodo DOI once published.
+url: "https://papajaay.github.io/"
+repository-code: "https://github.com/PaPaJAAY/Sustainable-Water-System"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-31"
+keywords:
+  - EPANET
+  - EPA SWMM
+  - water distribution systems
+  - pressure management
+  - PRV zoning
+  - urban drainage
+  - GEV simple scaling
+  - extreme rainfall hydrology
+  - GIS
+  - Python
+  - Streamlit
+  - computational hydraulics
+abstract: >-
+  Location-agnostic, headless Python engineering engine (WDS_Package_v2) and interactive
+  Streamlit studio (WDS_UI) automating the full municipal water cycle: spring-capture &
+  gravity transmission (Module 0), pressurized water distribution with σ_DEM-aware reservoir
+  siting, automated PRV zoning, Tarjan SPOF / PDA N-1 resilience (Module A), and free-surface
+  urban drainage with Bonaccorso, Brigandì & Aronica (2020) 4-parameter GEV sub-hourly scaling,
+  Morbidelli et al. (2017) SAF bias correction, and Becciu et al. (1997) flood-wave celerity
+  routing (Module B). Directly integrates local EPANET 2.2 and EPA SWMM 5.2.4 C libraries via
+  thread-safe ctypes bindings with C-header version provenance and fail-closed continuity QA/QC.
+references:
+  - type: article
+    title: "Regional sub-hourly extreme rainfall estimates in Sicily under a scale invariance framework"
+    authors:
+      - family-names: "Bonaccorso"
+        given-names: "Brunella"
+      - family-names: "Brigandì"
+        given-names: "Giuseppina"
+      - family-names: "Aronica"
+        given-names: "Giuseppe T."
+    journal: "Water Resources Management"
+    year: 2020
+    doi: "10.1007/s11269-020-02667-5"
+  - type: article
+    title: "Effect of temporal aggregation on the estimate of annual maximum rainfall depths for the design of hydraulic infrastructure systems"
+    authors:
+      - family-names: "Morbidelli"
+        given-names: "Renato"
+    journal: "Journal of Hydrology"
+    volume: 554
+    start: 710
+    end: 720
+    year: 2017
+  - type: software
+    title: "EPANET 2.2 (Forked Upstream Hydraulic Solver)"
+    repository-code: "https://github.com/PaPaJAAY/EPANET2.2"
+    authors:
+      - name: "U.S. EPA / OpenWaterAnalytics"
+  - type: software
+    title: "EPA SWMM 5.2 (Forked Upstream Stormwater Management Model)"
+    repository-code: "https://github.com/PaPaJAAY/Stormwater-Management-Model"
+    authors:
+      - name: "U.S. EPA"

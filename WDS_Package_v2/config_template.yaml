@@ -1,0 +1,175 @@
+# ==============================================================================
+# WDS Engineering Automation Framework (v2) — Location-Agnostic Config Template
+# ==============================================================================
+# Copy this template to your project directory as config.yaml and supply validated
+# city-specific data, or run without --config to launch the interactive wizard.
+# ==============================================================================
+
+project:
+  title: "Municipal Water Distribution System Design & Verification"
+  municipality: "Target Municipality"
+  crs_epsg: "EPSG:32633"                   # REQUIRED: Target UTM EPSG zone (e.g., EPSG:32633, EPSG:32618)
+  author: "Water Resources Engineering Team"
+
+assumptions:
+  - "Document all city-specific engineering assumptions and GIS/DEM provenance here."
+
+demographics:
+  resident_population: 10000               # Resident design population P_res (inhabitants, > 0)
+  resident_per_capita_lpd: 250.0           # Resident unit demand q_res (L/person/day, > 0)
+  floating_population: 0                   # Explicit floating/seasonal population P_f (>= 0; set 0 if none)
+  floating_same_unit_demand: true          # If true, q_f = q_res; otherwise explicit floating_per_capita_lpd > 0 required when P_f > 0
+  floating_per_capita_lpd: 250.0           # Floating unit demand q_f (L/person/day)
+  floating_allocation_mode: "uniform_proportional"  # "uniform_proportional", "commercial_tourist_zone", or "manual_nodal"
+  floating_zone_nodes: []                  # Required node IDs if floating_allocation_mode == "commercial_tourist_zone" and P_f > 0
+  floating_manual_weights: {}              # Required {node_id: weight} if floating_allocation_mode == "manual_nodal" and P_f > 0
+  population: 10000                        # Total P_tot = P_res + P_f (synced for compatibility)
+  per_capita_demand_lpd: 250.0             # Legacy alias for q_res
+  peak_hourly_factor: 1.50                 # alpha_h (-)
+  min_hourly_factor: 0.50                  # alpha_min (-)
+  allow_uniform_demand_fallback: false     # Explicit opt-in only if starter .inp has zero demand weights
+  hourly_pattern_24h:                      # 24 hourly multipliers (normalized to mean = 1.0)
+    - 0.600
+    - 0.550
+    - 0.520
+    - 0.540
+    - 0.550
+    - 0.650
+    - 0.850
+    - 1.080
+    - 1.220
+    - 1.230
+    - 1.240
+    - 1.380
+    - 1.450
+    - 1.340
+    - 1.250
+    - 1.220
+    - 1.200
+    - 1.210
+    - 1.230
+    - 1.250
+    - 1.080
+    - 0.910
+    - 0.820
+    - 0.630
+
+topology:
+  input_mode: "gis_synthesis"              # "gis_synthesis" (primary: build from raw GIS) or "legacy_inp" (optional)
+  # --- Primary Mode: Raw Spatial / GIS Network Synthesis ---
+  gis_synthesis:
+    nodes_file: null                       # Optional CSV / GeoJSON / KML / KMZ (auto-extracted from streets if null)
+    links_file: null                       # REQUIRED in gis_synthesis: streets.geojson / osm_edges.csv / KML / KMZ
+    dem_file: null                         # REQUIRED in gis_synthesis: dem.tif GeoTIFF or dem_points.csv / node elev CSV
+    sources:
+      - id: "R1"
+        x: 500000.0                        # Source Easting (m in project.crs_epsg)
+        y: 4200000.0                       # Source Northing (m in project.crs_epsg)
+        elev_m: null                       # Sampled from DEM if null
+        min_head_m: 103.30                 # Steady Peak boundary head (m a.s.l.)
+        max_head_m: 104.00                 # Steady Min boundary head (m a.s.l.)
+    tank_site:
+      id: "T1"
+      x: 500000.0                          # Tank Easting (m in project.crs_epsg)
+      y: 4200000.0                         # Tank Northing (m in project.crs_epsg)
+      z_min_m: 100.00                      # Tank invert z_min (m a.s.l.; sampled from DEM if null)
+    snap_tolerance_m: 2.0                  # Polyline endpoint snapping tolerance (m)
+    use_3d_length: true                    # Include vertical delta-Z slope in refined pipe lengths
+    sinuosity_factor: 1.0                  # Applied to straight node-pair links without polyline vertices (>= 1.0)
+    demand_allocation_method: "proportional_weights"  # "proportional_weights", "incident_pipe_length", or "uniform"
+    max_dem_interp_distance_m: null        # Optional distance cap for DEM point-cloud CSV interpolation
+  # --- Optional Automatic Topological Graph Discretization & Simplification ---
+  discretization:
+    enabled: false                         # Enable automatic reach splitting & micro-segment merging
+    max_reach_length_m: 200.0              # L_max: split reaches longer than this into N = ceil(L / L_max) sub-reaches
+    max_elevation_step_m: 10.0             # Delta_z_max: insert break-in-grade junctions where relief exceeds threshold
+    min_reach_length_m: 10.0               # L_min: collapse zero-demand micro-stubs shorter than this threshold
+  # --- Optional Secondary Mode: Legacy EPANET .inp Import ---
+  starter_inp: null                        # Optional path to pre-built .inp (used when input_mode == "legacy_inp")
+  dem_elevations_csv: null                 # Optional legacy CSV overlay: columns [node_id, elevation_m]
+  osm_lengths_csv: null                    # Optional legacy CSV overlay: columns [pipe_id, length_m]
+  source_reservoir_id: null                # Auto-detected from [RESERVOIRS]/[TANKS] if null
+  tank_id: "T1"
+  inflow_node_id: "INFLOW_NODE"
+  primary_feed_pipe_id: null               # Auto-detected from highest-flow source feed pipe if null
+
+source_and_storage:
+  spring_inflow_lps: 28.9352               # REQUIRED (zero-assumption): explicit measured yield (> 0) or 0.0 for batch/intermittent
+  source_yield_basis: "measured_transmission_yield"  # REQUIRED provenance documenting Q_g source
+  source_head_m: null                      # Optional upstream source head H_source (m a.s.l.); compared vs z_min + h_max for Gravity vs Pumped mode
+  pump_efficiency: 0.75                    # Pump overall efficiency eta in (0, 1] when transmission_mode == "pumped"
+  eps_convert_reservoir_to_tank: true      # Convert primary reservoir to balancing tank in EPS
+  tank_bottom_elev_m: 100.00               # z_min (m a.s.l.)
+  tank_h_min_m: 0.50                       # Dead/bottom storage floor h_min (m, >= 0)
+  tank_h_max_m: 4.00                       # Max operating level h_max (m, > h_min; h_usable = h_max - h_min)
+  tank_init_level_m: 2.25                  # REQUIRED (zero-assumption): explicit initial operating water level h_0 in [h_min, h_max]
+  initial_level_basis: "operational_midnight_setpoint"  # REQUIRED provenance documenting h_0 boundary condition
+  tank_h_min_head_m: 103.30                # Steady Peak boundary head H_min (m a.s.l.)
+  tank_h_max_head_m: 104.00                # Steady Min boundary head H_max (m a.s.l.)
+  two_tank_supply:                         # Optional explicit Spring Tank -> Adduction Pipe -> Head Tank chain
+    enabled: false                         # Set true to model T_SPRING -> P_ADDUCTION -> T_HEAD -> P_FEED -> City
+    spring_tank_id: "T_SPRING"             # Upstream spring collection tank ID
+    head_tank_id: "T_HEAD"                 # Municipal head / balancing tank ID
+    adduction_pipe_id: "P_ADDUCTION"       # Transmission adduction pipeline ID
+    spring_x: null                         # Spring tank Easting X (m in project.crs_epsg; required when enabled)
+    spring_y: null                         # Spring tank Northing Y (m in project.crs_epsg; required when enabled)
+    spring_elev_m: null                    # Spring tank invert elevation (m a.s.l.; sampled from DEM if null)
+    spring_water_depth_m: 1.50             # Spring collection chamber water depth above invert (m, >= 0)
+    adduction_target_velocity_mps: 1.00    # Target adduction velocity for sizing P_ADDUCTION at Q_g (m/s, > 0)
+    adduction_length_m: null               # Explicit 3D adduction length (m); computed along DEM profile if null
+    adduction_vertices: []                 # Optional UTM polyline vertices [(x, y), ...] along DEM terrain profile
+    adduction_minor_loss_k: 2.0            # Minor loss coefficient sum K on P_ADDUCTION (>= 0)
+    adduction_roughness: null              # Optional roughness override (defaults to pipes.remediated_roughness)
+  firefighting:
+    n_hydrants: 2
+    flow_per_hydrant_lps: 15.0             # Flow per hydrant Q_f (L/s)
+    combined_flow: false                   # false => V_f = n_hydrants * Q_f * t_f * 3.6
+    duration_hours: 2.0                    # t_f (hours)
+  emergency_reserve_hours: 12.0            # t_r (hours)
+
+tank:
+  geometry:
+    shape: "circular"                      # "circular" (default) or "rectangular"
+    compartments: 1                        # Number of structural compartments n >= 1
+    aspect_ratio_mode: "optimal_wall"      # Rectangular only: "optimal_wall" (L/l = 2n/(n+1)) or "explicit"
+    length_to_width_ratio: null            # Required positive float when shape == "rectangular" and aspect_ratio_mode == "explicit"
+
+pipes:
+  headloss_formula: "H-W"                  # "H-W" (Hazen-Williams) or "D-W" (Darcy-Weisbach)
+  baseline_roughness: 100.0                # C for H-W or eps (mm) for D-W
+  remediated_roughness: 120.0              # C for H-W or eps (mm) for D-W
+  aging_roughness_mm: 1.5                  # Darcy-Weisbach eps for rough-pipe aging check (> 0)
+  minor_loss_k: 0.0                        # Sum of minor loss coefficients K on transmission/feed main (>= 0)
+  design_velocity_mps: 1.25                # Target velocity for primary feed sizing (> 0)
+  sizing_basis: "internal_bore"            # "internal_bore" (Di = De - 2s, default) or "nominal_bore" (DN)
+  catalog_overflow_policy: "error"         # "error" (default halt) or "warn"
+  material_table:
+    - { dn: 80,  de_mm: 90.0,  s_mm: 4.5, pn_bar: 16.0, material: "HDPE PE100" }
+    - { dn: 100, de_mm: 110.0, s_mm: 5.0, pn_bar: 16.0, material: "HDPE PE100" }
+    - { dn: 125, de_mm: 140.0, s_mm: 5.5, pn_bar: 16.0, material: "HDPE PE100" }
+    - { dn: 150, de_mm: 160.0, s_mm: 6.2, pn_bar: 16.0, material: "HDPE PE100" }
+    - { dn: 200, de_mm: 219.1, s_mm: 4.0, pn_bar: 16.0, material: "Steel/DI" }
+    - { dn: 250, de_mm: 273.0, s_mm: 4.0, pn_bar: 16.0, material: "Steel/DI" }
+    - { dn: 300, de_mm: 323.9, s_mm: 4.5, pn_bar: 16.0, material: "Steel/DI" }
+  pipe_upgrades: {}                        # Optional manual pipe upgrades { pipe_id: dn_mm }
+
+criteria:
+  p_min_m: 15.0                            # Minimum allowable pressure (m, >= 0)
+  p_max_m: 50.0                            # Maximum allowable pressure (m, > p_min_m)
+  delta_h_max_m: 15.0                      # Maximum diurnal pressure swing (m, > 0)
+  v_max_mps: 2.0                           # Maximum allowable velocity (m/s, > 0)
+  u_sc_mps: 0.23                           # Minimum self-cleansing velocity (m/s, < v_max_mps)
+  eps_recovery_tol_m: 0.02                 # 24-hour EPS tank recovery tolerance (m)
+  swmm_continuity_tol_pct: 1.0             # EPA SWMM 5.2 continuity error limit (%)
+
+zoning:
+  mode: "auto"                             # "auto" (data-driven elevation clustering) or "manual"
+  headloss_margin_m: 0.0                   # Optional explicit friction-loss headroom (default 0.0)
+  pressure_buffer_m: 0.0                   # Optional explicit pressure safety buffer (default 0.0)
+  zones: []                                # Required only if mode == "manual"
+  prvs: []                                 # Required only if mode == "manual"
+
+calibration:
+  max_iterations: 20
+  stagnation_limit: 3
+  non_convergence_policy: "error"          # "error" (default halt) or "best_candidate" (rollback + flag)

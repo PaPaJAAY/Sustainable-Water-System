@@ -1,0 +1,6 @@
+[submodule "upstream_solvers/EPANET2.2"]
+	path = upstream_solvers/EPANET2.2
+	url = https://github.com/PaPaJAAY/EPANET2.2.git
+[submodule "upstream_solvers/SWMM5.2"]
+	path = upstream_solvers/SWMM5.2
+	url = https://github.com/PaPaJAAY/Stormwater-Management-Model.git

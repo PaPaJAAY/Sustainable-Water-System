@@ -1,0 +1,123 @@
+# ==============================================================================
+# Drainage_Engine — Location-Agnostic Stormwater & Sanitary Collector Template
+# ==============================================================================
+# All hydrologic parameters (IDF curve, CN/phi), conduit catalogs, and hydraulic
+# criteria MUST be explicitly supplied by the engineer for the target city.
+# ==============================================================================
+
+project:
+  title: "Municipal Stormwater & Sanitary Collector Design"
+  municipality: "Target Municipality"
+  crs_epsg: "EPSG:32633"
+  author: "Urban Drainage Engineering Team"
+
+system_type: "combined"                    # "stormwater", "sanitary", or "combined"
+
+hydrology:
+  idf_mode: "power_law"                    # "power_law", "gev_simple_scaling", or "direct_idf"
+  # Option A — Parameterized IDF: i(t_c, T) = a(T) * t_c^(n(T) - 1)  [t_c in hours]
+  power_law:
+    a_mm_hr_pow: 45.0                      # User-supplied local IDF scale parameter a(T) (> 0)
+    n_exponent: 0.35                       # User-supplied local IDF duration exponent n(T) in (0, 1]
+    subhourly_scaling:
+      enabled: false                       # Set true to apply beta = beta_1 * p60_med_mm^beta_2 for t_c < 60 min
+      regional_preset: null                # Opt-in only: null (custom), "sicily_ne_se", "sicily_ce_w", or "sicily_cw"
+      beta_1: 0.45                         # Ignored/validated against preset when regional_preset is set
+      beta_2: 0.05                         # Ignored/validated against preset when regional_preset is set
+      p60_med_mm: 30.0                     # Canonical 1-h median AMR depth [mm] (legacy alias: mu_1h_mm)
+    sampling_adjustment:                   # Optional Morbidelli et al. (2017) SAF (defaults to 1.0 = inactive)
+      preset: "none"                       # "none" (1.0), "wos_60min_fixed" (1.114), "sias_10min_moving" (1.010), "custom"
+      factor: 1.0
+      apply_saf_to_p60_med: false
+  # Option B — 4-Parameter GEV Simple-Scaling DDF (Bonaccorso et al., 2020 Eqs. 8-9; used when idf_mode == "gev_simple_scaling")
+  # gev_simple_scaling:
+  #   mu_1h_mm: 28.0                       # GEV location parameter at D0 = 1 h [mm]
+  #   sigma_1h_mm: 8.5                     # GEV scale parameter at D0 = 1 h [mm]
+  #   xi_1h: 0.10                          # GEV shape (Hosking-Wallis sign: >0 heavy-tailed, 0 Gumbel, <0 bounded)
+  #   return_period_yr: 10.0               # Return period T (> 1.0 years)
+  #   subhourly_scaling:
+  #     enabled: true
+  #     regional_preset: null              # Opt-in Sicily preset or null for custom beta_1/beta_2
+  #     beta_1: 0.31
+  #     beta_2: 0.037
+  #     p60_med_mm: 28.0
+  #   sampling_adjustment:
+  #     preset: "none"
+  #     factor: 1.0
+  #     apply_saf_to_p60_med: false
+  # Option C — Direct IDF Table Interpolation (used when idf_mode == "direct_idf")
+  direct_idf_table:
+    - { duration_min: 5.0,  intensity_mm_hr: 110.0 }
+    - { duration_min: 15.0, intensity_mm_hr: 75.0 }
+    - { duration_min: 30.0, intensity_mm_hr: 52.0 }
+    - { duration_min: 60.0, intensity_mm_hr: 35.0 }
+  idf_interpolation: "log_log"             # "log_log" (default) or "linear"
+  idf_out_of_range_policy: "error"         # "error" (default halt) or "clamp"
+
+  runoff_mode: "scs_cn"                    # "scs_cn" or "rational_phi"
+  scs_lambda_ia: 0.20                      # Initial abstraction ratio lambda (default 0.20)
+  # Zero-assumption runoff guard: either provide explicit cn / phi on every contributing
+  # catchment, OR supply verifiable catchment landuse_hsg + cited runoff_lookup_table below.
+  runoff_lookup_citation: null             # e.g., "USDA NRCS TR-55 Table 2-2a" (required if using GIS landuse_hsg)
+  runoff_lookup_table: {}                  # e.g., { "Residential_High": { "A": 77, "B": 85, "C": 90, "D": 92 } }
+  derive_cn_from_phi: false                # When rational_phi, optionally back-derive equivalent SCS CN
+  entry_time_min: 8.0                      # Overland inlet entry time t_entry (minutes, > 0)
+  wave_celerity_factor: 1.0                # Conduit travel-time celerity multiplier (1.0 standard, 1.5 Becciu et al. 1997)
+
+sanitary:
+  wds_summary_json: null                   # Optional path to WDS qa_qc_summary.json (or pass --wds-summary)
+  wds_return_factor: 0.80                  # f_return in [0, 1]: Q_san_avg = f_return * Q_avg
+  peak_factor: 1.50                        # Sanitary diurnal peak factor k_san_peak (>= 1.0)
+  per_capita_return_lpd: 200.0             # Optional standalone fallback if wds_summary_json is null
+
+criteria:
+  max_filling_ratio: 0.75                  # Maximum allowable partial-flow ratio (y/D)_max or (y/H)_max
+  v_min_mps: 0.60                          # Minimum self-cleansing velocity (m/s)
+  v_max_mps: 4.50                          # Maximum allowable velocity before slope capping / drop manhole (m/s)
+  min_cover_m: 1.20                        # Minimum soil cover above conduit crown h_cover,min (m)
+  max_trench_depth_m: 5.00                 # Maximum excavation depth triggering drop-manhole log (m)
+  max_invert_drop_m: 0.60                  # Maximum invert drop before inserting a drop manhole (m)
+  min_slope: 0.002                         # Minimum allowable conduit invert slope (m/m)
+  swmm_continuity_tol_pct: 1.0             # EPA SWMM 5.2 flow routing continuity tolerance (%)
+  allow_node_flooding: false               # Strict zero unpermitted node flooding
+
+discretization:
+  enabled: false                           # Enable automatic manhole insertion & micro-stub merging
+  max_reach_length_m: 150.0                # L_max: split collector reaches longer than this threshold
+  max_elevation_step_m: 10.0               # Delta_z_max: insert break-in-grade manholes on steep slopes
+  min_reach_length_m: 10.0                 # L_min: collapse zero-catchment micro-stubs shorter than threshold
+
+pipe_catalog:
+  - { label: "DN300", shape: "circular", dn_mm: 300, di_mm: 280.0, wall_thickness_mm: 10.0, manning_n: 0.011, material: "HDPE Corrugated" }
+  - { label: "DN400", shape: "circular", dn_mm: 400, di_mm: 375.0, wall_thickness_mm: 12.5, manning_n: 0.011, material: "HDPE Corrugated" }
+  - { label: "DN500", shape: "circular", dn_mm: 500, di_mm: 470.0, wall_thickness_mm: 15.0, manning_n: 0.012, material: "HDPE Corrugated" }
+  - { label: "DN600", shape: "circular", dn_mm: 600, di_mm: 600.0, wall_thickness_mm: 60.0, strickler_ks: 75.0, material: "Reinforced Concrete" }
+  - { label: "DN800", shape: "circular", dn_mm: 800, di_mm: 800.0, wall_thickness_mm: 75.0, strickler_ks: 75.0, material: "Reinforced Concrete" }
+  - { label: "DN1000", shape: "circular", dn_mm: 1000, di_mm: 1000.0, wall_thickness_mm: 95.0, strickler_ks: 75.0, material: "Reinforced Concrete" }
+  - { label: "DN1200", shape: "circular", dn_mm: 1200, di_mm: 1200.0, wall_thickness_mm: 115.0, strickler_ks: 75.0, material: "Reinforced Concrete" }
+  - { label: "BOX_1000x800", shape: "box", width_mm: 1000.0, height_mm: 800.0, wall_thickness_mm: 120.0, manning_n: 0.013, material: "Precast Concrete Box" }
+  - { label: "BOX_1500x1000", shape: "box", width_mm: 1500.0, height_mm: 1000.0, wall_thickness_mm: 150.0, manning_n: 0.013, material: "Precast Concrete Box" }
+  - { label: "BOX_2000x1200", shape: "box", width_mm: 2000.0, height_mm: 1200.0, wall_thickness_mm: 180.0, manning_n: 0.013, material: "Precast Concrete Box" }
+  - { label: "BOX_2500x1500", shape: "box", width_mm: 2500.0, height_mm: 1500.0, wall_thickness_mm: 200.0, manning_n: 0.013, material: "Precast Concrete Box" }
+
+network:
+  nodes:
+    - id: "MH1"
+      type: "manhole"
+      ground_elev_m: 120.0
+      catchment: { area_ha: 1.8, cn: 85.0, phi: 0.70, population: 400 }
+    - id: "MH2"
+      type: "manhole"
+      ground_elev_m: 118.5
+      catchment: { area_ha: 2.2, cn: 82.0, phi: 0.65, population: 500 }
+    - id: "MH3"
+      type: "manhole"
+      ground_elev_m: 116.0
+      catchment: { area_ha: 1.5, cn: 80.0, phi: 0.60, population: 350 }
+    - id: "OUT1"
+      type: "outfall"
+      ground_elev_m: 113.0
+  reaches:
+    - { id: "C1", node_from: "MH1", node_to: "MH3", length_m: 180.0 }
+    - { id: "C2", node_from: "MH2", node_to: "MH3", length_m: 220.0 }
+    - { id: "C3", node_from: "MH3", node_to: "OUT1", length_m: 200.0 }

@@ -1,0 +1,21 @@
+# Python caches (also kept strictly outside WDS_Package_v2/)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local UI runtime caches & workspace outputs
+WDS_UI/.osm_cache/
+WDS_UI/workspace_runs/
+WDS_UI/_uploads/
+WDS_UI/.venv/
+
+# Third-party, copyrighted course material, installers & local scratch (DO NOT publish to public GitHub)
+Presentations/
+SOURCES_FILES/
+external_sources/
+Project files/
+.scratch/
+*.exe
+*.osm.pbf
+*.tif
+*.tiff
