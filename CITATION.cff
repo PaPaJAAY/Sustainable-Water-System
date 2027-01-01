@@ -6,13 +6,14 @@ authors:
   - given-names: "Javad"
     family-names: "Golestani Nasab"
     email: "javad.golestani5@gmail.com"
+    orcid: "https://orcid.org/0009-0003-0113-4959"
     affiliation: "Università degli Studi di Messina & Università degli Studi di Napoli Federico II (Erasmus+)"
 # Note: Confirm preferred open-source license (e.g., MIT) and add your ORCID & Zenodo DOI once published.
 url: "https://papajaay.github.io/"
 repository-code: "https://github.com/PaPaJAAY/Sustainable-Water-System"
 license: MIT
-version: "2.0.0"
-date-released: "2026-12-31"
+version: "2.0.1"
+date-released: "2027-01-01"
 keywords:
   - EPANET
   - EPA SWMM

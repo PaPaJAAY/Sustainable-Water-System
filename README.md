@@ -6,6 +6,7 @@
 ![Streamlit 1.68](https://img.shields.io/badge/Streamlit-1.68-1E3A5F?style=flat-square&logo=streamlit&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-139%2B%20pytest%20%2F%20AppTest-14B8A6?style=flat-square)
 ![Core](https://img.shields.io/badge/Architecture-Headless%20Core-0B1F3A?style=flat-square)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0003--0113--4959-A6CE39?style=flat-square&logo=orcid&logoColor=white)](https://orcid.org/0009-0003-0113-4959)
 
 **A location-agnostic, end-to-end computational hydraulics engine (`WDS_Package_v2`) and interactive Streamlit engineering studio (`WDS_UI`) that transforms raw terrain (`DEM`/`DSM`), OpenStreetMap street networks, and rainfall statistics into regulator-ready EPANET 2.2 and EPA SWMM 5.2.4 municipal water cycle designs.**
 
@@ -92,6 +93,7 @@ Before pushing to a public GitHub repository:
 Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff).
 
 - **Author:** Javad Golestani Nasab
+- **ORCID:** [0009-0003-0113-4959](https://orcid.org/0009-0003-0113-4959)
 - **GitHub:** [github.com/PaPaJAAY/Sustainable-Water-System](https://github.com/PaPaJAAY/Sustainable-Water-System)
 - **Live Portfolio:** [papajaay.github.io](https://papajaay.github.io/)
 - **LinkedIn:** [linkedin.com/in/javad-golestani-nasab](https://www.linkedin.com/in/javad-golestani-nasab/)
